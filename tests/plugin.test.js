@@ -11,8 +11,8 @@ test('plugin exposes the expected host injection and bundle row', async () => {
   assert.deepEqual(inject, ['skills'])
 
   const manifest = JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
-  const patch = await readFile(new URL(manifest['dsh.bundle.patch'], root), 'utf8')
-  assert.equal(manifest['dsh.bundle.patch'], 'cordis.patch.yml')
+  const patch = await readFile(new URL(manifest.dsh.bundle.patch, root), 'utf8')
+  assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.match(patch, /^- insert: <chinese-document-style>\s*$/)
 
   let registered
