@@ -1,0 +1,39 @@
+{
+  "name": "@local/dsh-chinese-document-style",
+  "version": "1.0.0",
+  "description": "Chinese technical document style skill for DeepSeek Harness",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GitHubZGJ/dsh-chinese-document-style.git"
+  },
+  "homepage": "https://github.com/GitHubZGJ/dsh-chinese-document-style#readme",
+  "bugs": "https://github.com/GitHubZGJ/dsh-chinese-document-style/issues",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "skills",
+    "tests",
+    "icon.svg",
+    "README.md",
+    "LICENSE.md"
+  ],
+  "dsh.bundle.patch": "cordis.patch.yml",
+  "keywords": [
+    "dsh-plugin",
+    "dsh-skill",
+    "chinese",
+    "documentation",
+    "writing"
+  ],
+  "license": "CC0-1.0"
+}
