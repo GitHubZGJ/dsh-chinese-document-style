@@ -13,6 +13,7 @@ test('plugin exposes the expected host injection and bundle row', async () => {
   const manifest = JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
   const patch = await readFile(new URL(manifest.dsh.bundle.patch, root), 'utf8')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
+  assert.equal(manifest.engines.node, '>=20.0.0')
   assert.match(patch, /^- insert: <chinese-document-style>\s*$/)
 
   let registered
@@ -39,15 +40,40 @@ test('provider lists one invocable skill and loads its body', async () => {
   assert.equal(candidate.provider, 'chinese-document-style')
   assert.equal(candidate.source, 'bundled')
   assert.equal(candidate.rank, 600)
+  assert.ok(candidate.locator instanceof URL)
+  assert.equal(candidate.locator.href, new URL('SKILL.md', skillRoot).href)
   assert.deepEqual(candidate.invocation, { modelInvocable: true, userInvocable: true })
   assert.equal(candidate.resourceBase.kind, 'directory')
 
   const loaded = await provider.get(candidate)
   assert.equal(loaded.rank, undefined)
+  assert.equal(loaded.locator, undefined)
   assert.equal(loaded.name, candidate.name)
   assert.match(loaded.content, /^# 中文技术文档规范/)
   assert.doesNotMatch(loaded.content, /^---/)
   assert.match(loaded.content, /references\/title\.md/)
+})
+
+test('provider candidates do not share mutable nested metadata', async () => {
+  const provider = createProvider()
+  const [first] = await provider.list()
+
+  assert.throws(() => {
+    first.invocation.modelInvocable = false
+  }, TypeError)
+
+  const [second] = await provider.list()
+  assert.equal(second.invocation.modelInvocable, true)
+  assert.equal(second.resourceBase.kind, 'directory')
+})
+
+test('provider read honors abort signals', async () => {
+  const provider = createProvider()
+  const [candidate] = await provider.list()
+  const controller = new AbortController()
+  controller.abort()
+
+  await assert.rejects(provider.get(candidate, { signal: controller.signal }), { name: 'AbortError' })
 })
 
 test('plugin detail locales use meta title and description', async () => {

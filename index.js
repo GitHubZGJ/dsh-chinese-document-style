@@ -14,14 +14,15 @@ const CANDIDATE = Object.freeze({
   name: SKILL_NAME,
   description: DESCRIPTION,
   whenToUse: WHEN_TO_USE,
-  invocation: { modelInvocable: true, userInvocable: true },
+  invocation: Object.freeze({ modelInvocable: true, userInvocable: true }),
   source: 'bundled',
   provider: SKILL_NAME,
   rank: BUNDLED_SKILL_RANK,
-  resourceBase: {
+  locator: SKILL_BODY_URL,
+  resourceBase: Object.freeze({
     kind: 'directory',
     path: fileURLToPath(SKILL_DIRECTORY_URL),
-  },
+  }),
   path: fileURLToPath(SKILL_BODY_URL),
 })
 
@@ -33,9 +34,9 @@ export function createProvider() {
   return {
     name: SKILL_NAME,
     list: () => Promise.resolve([{ ...CANDIDATE }]),
-    async get(candidate) {
-      const { rank: _rank, ...summary } = candidate
-      const source = await readFile(SKILL_BODY_URL, 'utf8')
+    async get(candidate, options = {}) {
+      const { rank: _rank, locator: _locator, ...summary } = candidate
+      const source = await readFile(SKILL_BODY_URL, { encoding: 'utf8', signal: options.signal })
       return { ...summary, content: stripFrontmatter(source) }
     },
   }
